@@ -10,6 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -30,6 +31,9 @@ class PostServiceTest {
     @Mock
     private PostRepository postRepository;
 
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
     private ExecutorService executorService;
 
     @AfterEach
@@ -43,7 +47,7 @@ class PostServiceTest {
     @DisplayName("Should not save posts when there are no ready posts")
     void shouldNotSavePostsWhenThereAreNoReadyPosts() {
         executorService = Executors.newSingleThreadExecutor();
-        PostService postService = new PostService(postRepository, executorService, 1000);
+        PostService postService = new PostService(postRepository, eventPublisher, executorService, 1000);
 
         when(postRepository.findReadyToPublish()).thenReturn(List.of());
 
@@ -57,7 +61,7 @@ class PostServiceTest {
     @DisplayName("Should publish ready posts and save them")
     void shouldPublishReadyPostsAndSaveThem() {
         executorService = Executors.newSingleThreadExecutor();
-        PostService postService = new PostService(postRepository, executorService, 1000);
+        PostService postService = new PostService(postRepository, eventPublisher, executorService, 1000);
         List<Post> posts = List.of(createScheduledPost(), createScheduledPost());
 
         when(postRepository.findReadyToPublish()).thenReturn(posts);
@@ -76,7 +80,7 @@ class PostServiceTest {
     @SuppressWarnings("unchecked")
     void shouldSplitReadyPostsIntoBatches() {
         executorService = Executors.newSingleThreadExecutor();
-        PostService postService = new PostService(postRepository, executorService, 2);
+        PostService postService = new PostService(postRepository, eventPublisher, executorService, 2);
         List<Post> posts = List.of(
                 createScheduledPost(),
                 createScheduledPost(),

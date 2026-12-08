@@ -1,12 +1,19 @@
 package faang.school.postservice.repository;
 
+import jakarta.persistence.LockModeType;
 import faang.school.postservice.model.Post;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface PostRepository extends CrudRepository<Post, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM Post p WHERE p.id = :id")
+    Optional<Post> findByIdForUpdate(long id);
 
     List<Post> findByAuthorId(long authorId);
 

@@ -1,11 +1,11 @@
 package faang.school.postservice.dto.post;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Null;
 import jakarta.validation.constraints.Size;
 
-public record CreatePostRequest(
+public record PostContentRequest(
         @NotBlank @Size(max = 4096) String content,
-        @Positive Long projectId
+        @Null(message = "Project posts are not supported") Long projectId
 ) {
 }
