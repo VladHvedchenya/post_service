@@ -10,6 +10,8 @@ import faang.school.postservice.repository.PostRepository;
 import faang.school.postservice.service.comment.CommentService;
 import faang.school.postservice.service.post.PostService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
@@ -124,6 +126,19 @@ class PostCommentsIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"content\":\"Hidden post\"}"))
                 .andExpect(status().isNotFound());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"-1, 20", "0, 0", "2147483647, 2"})
+    void shouldRejectInvalidPagination(String page, String size) throws Exception {
+        mockMvc.perform(get(COMMENTS, 1L).param("page", page).param("size", size))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldRejectNonPositiveCommentId() throws Exception {
+        mockMvc.perform(get(COMMENT_BY_ID, 1L, 0L))
+                .andExpect(status().isBadRequest());
     }
 
     private long createComment(long postId, long authorId, String content) throws Exception {
